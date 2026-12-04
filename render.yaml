@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: yubi-bond-pricing-engine
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: "--spring.application.name=yubi-bond-pricing-engine"
+    healthCheckPath: /actuator/health
+    autoDeploy: false

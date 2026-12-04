@@ -134,4 +134,14 @@ class BondPricingIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("DOMAIN_VALIDATION_ERROR"));
     }
+
+    @Test
+    void webUiAndHealthEndpointAreServed() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
 }

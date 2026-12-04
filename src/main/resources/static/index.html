@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yubi High-Precision Bond Pricing Engine</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --card: #111827;
+            --border: #1f2937;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --ok: #34d399;
+            --err: #f87171;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 { margin: 0; font-size: 1.2rem; font-weight: 600; }
+        header span { color: var(--muted); font-size: 0.85rem; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--ok);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+        main { max-width: 1120px; margin: 24px auto; padding: 0 20px 40px; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+        .tab-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .tab-btn.active {
+            color: #082f49;
+            background: var(--accent);
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text);
+            font-size: 0.88rem;
+        }
+        button.primary {
+            background: var(--accent);
+            color: #082f49;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        button.primary:hover { background: var(--accent-hover); }
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .kpi {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .kpi small { color: var(--muted); font-size: 0.75rem; display: block; }
+        .kpi strong { font-size: 1.05rem; font-family: ui-monospace, monospace; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.84rem;
+            font-family: ui-monospace, monospace;
+        }
+        th, td {
+            border-bottom: 1px solid var(--border);
+            padding: 8px 10px;
+            text-align: right;
+        }
+        th:first-child, td:first-child { text-align: left; }
+        th { color: var(--muted); font-weight: 500; }
+        .error { color: var(--err); font-size: 0.88rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Yubi High-Precision Bond Pricing Engine</h1>
+        <span>Deterministic Decimal128 Valuation · Yield Curves · Price Elasticity</span>
+    </div>
+    <div id="health-badge" class="badge">Checking engine...</div>
+</header>
+
+<main>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('pricer', this)">Bond Pricer &amp; Schedule</button>
+        <button class="tab-btn" onclick="switchTab('ytm', this)">YTM Solver</button>
+        <button class="tab-btn" onclick="switchTab('elasticity', this)">Price Elasticity</button>
+        <button class="tab-btn" onclick="switchTab('audit', this)">Batch &amp; SQL Audit</button>
+    </div>
+
+    <section id="pricer" class="panel active">
+        <div class="card">
+            <div class="grid">
+                <div><label>Instrument ID</label><input id="p-id" value="YUBI-FIX-2031"></div>
+                <div><label>Face Value</label><input id="p-face" type="number" value="100000"></div>
+                <div><label>Coupon Rate (decimal)</label><input id="p-coupon" type="number" step="0.0001" value="0.0825"></div>
+                <div>
+                    <label>Coupon Type</label>
+                    <select id="p-type">
+                        <option value="FIXED">FIXED</option>
+                        <option value="ZERO_COUPON">ZERO_COUPON</option>
+                        <option value="AMORTIZING">AMORTIZING</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Frequency</label>
+                    <select id="p-freq">
+                        <option value="SEMI_ANNUAL">SEMI_ANNUAL</option>
+                        <option value="ANNUAL">ANNUAL</option>
+                        <option value="QUARTERLY">QUARTERLY</option>
+                        <option value="MONTHLY">MONTHLY</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Day Count</label>
+                    <select id="p-dcc">
+                        <option value="ACT_365F">ACT_365F</option>
+                        <option value="ACT_360">ACT_360</option>
+                        <option value="ACT_ACT_ISDA">ACT_ACT_ISDA</option>
+                        <option value="ACT_ACT_ICMA">ACT_ACT_ICMA</option>
+                        <option value="THIRTY_360_US">THIRTY_360_US</option>
+                        <option value="THIRTY_E_360">THIRTY_E_360</option>
+                    </select>
+                </div>
+                <div><label>Issue Date</label><input id="p-issue" type="date" value="2025-06-15"></div>
+                <div><label>Maturity Date</label><input id="p-maturity" type="date" value="2031-06-15"></div>
+                <div><label>Settlement Date</label><input id="p-settle" type="date" value="2026-12-01"></div>
+                <div><label>Flat Yield (blank = Curve)</label><input id="p-yield" type="number" step="0.0001" value="0.0785"></div>
+                <div><label>Z-Spread (bps, if Curve)</label><input id="p-zspread" type="number" step="0.1" value="85"></div>
+            </div>
+            <button class="primary" onclick="runPrice()">Calculate Valuation &amp; Schedule</button>
+            <div id="p-error" class="error"></div>
+        </div>
+        <div id="p-result" class="card" style="display:none;"></div>
+    </section>
+
+    <section id="ytm" class="panel">
+        <div class="card">
+            <div class="grid">
+                <div><label>Target Price (total)</label><input id="y-price" type="number" step="0.01" value="101508.60"></div>
+                <div>
+                    <label>Price Convention</label>
+                    <select id="y-clean">
+                        <option value="true">Clean Price</option>
+                        <option value="false">Dirty Price</option>
+                    </select>
+                </div>
+            </div>
+            <p style="color:var(--muted);font-size:0.84rem;">Uses the bond term sheet &amp; settlement date configured in the Pricer tab.</p>
+            <button class="primary" onclick="runYtm()">Solve Exact YTM</button>
+            <div id="y-error" class="error"></div>
+        </div>
+        <div id="y-result" class="card" style="display:none;"></div>
+    </section>
+
+    <section id="elasticity" class="panel">
+        <div class="card">
+            <div class="grid">
+                <div><label>Target Issuance Notional</label><input id="e-target" type="number" value="1000000000"></div>
+            </div>
+            <label style="margin-top:10px;">Order-Book Quotes JSON ([{cleanPricePer100, demandNotional}])</label>
+            <textarea id="e-quotes" rows="5">[
+  {"cleanPricePer100": 98.50, "demandNotional": 1450000000},
+  {"cleanPricePer100": 99.25, "demandNotional": 1220000000},
+  {"cleanPricePer100": 100.00, "demandNotional": 1020000000},
+  {"cleanPricePer100": 100.75, "demandNotional": 855000000},
+  {"cleanPricePer100": 101.50, "demandNotional": 720000000}
+]</textarea>
+            <button class="primary" onclick="runElasticity()">Calibrate Elasticity &amp; Clearing Yield</button>
+            <div id="e-error" class="error"></div>
+        </div>
+        <div id="e-result" class="card" style="display:none;"></div>
+    </section>
+
+    <section id="audit" class="panel">
+        <div class="card">
+            <button class="primary" onclick="runBatchSample()">Run 500-Bond Parallel Batch</button>
+            <button class="primary" onclick="loadAudit()" style="margin-left:8px;">Refresh SQL Audit Log</button>
+            <div id="b-result" style="margin-top:14px;"></div>
+            <div id="a-result" style="margin-top:14px;"></div>
+        </div>
+    </section>
+</main>
+
+<script>
+    function switchTab(id, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function readBondPayload() {
+        const type = document.getElementById('p-type').value;
+        return {
+            instrumentId: document.getElementById('p-id').value,
+            faceValue: Number(document.getElementById('p-face').value),
+            couponRate: type === 'ZERO_COUPON' ? 0 : Number(document.getElementById('p-coupon').value),
+            couponType: type,
+            frequency: type === 'ZERO_COUPON' ? 'ZERO' : document.getElementById('p-freq').value,
+            dayCountConvention: document.getElementById('p-dcc').value,
+            issueDate: document.getElementById('p-issue').value,
+            maturityDate: document.getElementById('p-maturity').value
+        };
+    }
+
+    async function apiPost(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Request failed');
+        return data;
+    }
+
+    async function runPrice() {
+        const errEl = document.getElementById('p-error');
+        const outEl = document.getElementById('p-result');
+        errEl.textContent = '';
+        try {
+            const yVal = document.getElementById('p-yield').value.trim();
+            const zVal = document.getElementById('p-zspread').value.trim();
+            const data = await apiPost('/api/v1/bonds/price', {
+                bond: readBondPayload(),
+                settlementDate: document.getElementById('p-settle').value,
+                yield: yVal ? Number(yVal) : null,
+                zSpreadBps: zVal ? Number(zVal) : 0
+            });
+            outEl.style.display = 'block';
+            outEl.innerHTML = `
+                <div class="kpis">
+                    <div class="kpi"><small>Dirty Price / 100</small><strong>${data.dirtyPricePer100}</strong></div>
+                    <div class="kpi"><small>Clean Price / 100</small><strong>${data.cleanPricePer100}</strong></div>
+                    <div class="kpi"><small>Accrued Interest</small><strong>${data.accruedInterest}</strong></div>
+                    <div class="kpi"><small>YTM (%)</small><strong>${(data.yieldToMaturity * 100).toFixed(4)}%</strong></div>
+                    <div class="kpi"><small>Modified Duration</small><strong>${data.modifiedDuration}</strong></div>
+                    <div class="kpi"><small>DV01</small><strong>${data.dv01}</strong></div>
+                </div>
+                <table>
+                    <thead><tr><th>#</th><th>Payment Date</th><th>DCF</th><th>Coupon</th><th>Principal</th><th>Remaining</th></tr></thead>
+                    <tbody>${data.futureCashFlows.map(cf => `
+                        <tr>
+                            <td>${cf.periodIndex}</td>
+                            <td>${cf.paymentDate}</td>
+                            <td>${Number(cf.dayCountFraction).toFixed(6)}</td>
+                            <td>${Number(cf.couponAmount).toFixed(2)}</td>
+                            <td>${Number(cf.principalAmount).toFixed(2)}</td>
+                            <td>${Number(cf.remainingNotional).toFixed(2)}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+        } catch (e) {
+            errEl.textContent = e.message;
+        }
+    }
+
+    async function runYtm() {
+        const errEl = document.getElementById('y-error');
+        const outEl = document.getElementById('y-result');
+        errEl.textContent = '';
+        try {
+            const data = await apiPost('/api/v1/bonds/ytm', {
+                bond: readBondPayload(),
+                settlementDate: document.getElementById('p-settle').value,
+                targetPrice: Number(document.getElementById('y-price').value),
+                cleanPrice: document.getElementById('y-clean').value === 'true'
+            });
+            outEl.style.display = 'block';
+            outEl.innerHTML = `<div class="kpis">
+                <div class="kpi"><small>Solved YTM</small><strong>${(data.yieldToMaturity * 100).toFixed(6)}%</strong></div>
+                <div class="kpi"><small>Clean Price</small><strong>${data.cleanPrice}</strong></div>
+                <div class="kpi"><small>Dirty Price</small><strong>${data.dirtyPrice}</strong></div>
+                <div class="kpi"><small>DV01</small><strong>${data.dv01}</strong></div>
+            </div>`;
+        } catch (e) {
+            errEl.textContent = e.message;
+        }
+    }
+
+    async function runElasticity() {
+        const errEl = document.getElementById('e-error');
+        const outEl = document.getElementById('e-result');
+        errEl.textContent = '';
+        try {
+            const quotes = JSON.parse(document.getElementById('e-quotes').value);
+            const data = await apiPost('/api/v1/elasticity/analyze', {
+                bond: readBondPayload(),
+                settlementDate: document.getElementById('p-settle').value,
+                demandQuotes: quotes,
+                targetIssuanceNotional: Number(document.getElementById('e-target').value)
+            });
+            outEl.style.display = 'block';
+            outEl.innerHTML = `
+                <div class="kpis">
+                    <div class="kpi"><small>Elasticity (ε)</small><strong>${data.calibratedElasticity}</strong></div>
+                    <div class="kpi"><small>Fit R²</small><strong>${data.rSquared}</strong></div>
+                    <div class="kpi"><small>Clearing Clean / 100</small><strong>${data.clearingCleanPricePer100}</strong></div>
+                    <div class="kpi"><small>Clearing YTM</small><strong>${(data.clearingYieldToMaturity * 100).toFixed(4)}%</strong></div>
+                </div>
+                <table>
+                    <thead><tr><th>Shock (bps)</th><th>YTM (%)</th><th>Clean / 100</th><th>Predicted Demand</th><th>Proceeds</th></tr></thead>
+                    <tbody>${data.yieldShockCurve.map(pt => `
+                        <tr>
+                            <td>${pt.yieldShockBps}</td>
+                            <td>${(pt.yieldToMaturity * 100).toFixed(4)}%</td>
+                            <td>${pt.cleanPricePer100}</td>
+                            <td>${Number(pt.predictedDemandNotional).toLocaleString()}</td>
+                            <td>${Number(pt.proceedsNotional).toLocaleString()}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+        } catch (e) {
+            errEl.textContent = e.message;
+        }
+    }
+
+    async function runBatchSample() {
+        const bond = readBondPayload();
+        const settle = document.getElementById('p-settle').value;
+        const items = Array.from({ length: 500 }, (_, i) => ({
+            bond: { ...bond, instrumentId: `${bond.instrumentId}-${i}` },
+            settlementDate: settle,
+            yield: 0.075 + (i % 20) * 0.001
+        }));
+        const data = await apiPost('/api/v1/bonds/batch-price', { items });
+        const s = data.latencyStats;
+        document.getElementById('b-result').innerHTML = `<div class="kpis">
+            <div class="kpi"><small>Bonds Priced</small><strong>${s.totalBonds}</strong></div>
+            <div class="kpi"><small>Wall Time</small><strong>${s.totalWallMillis} ms</strong></div>
+            <div class="kpi"><small>Throughput</small><strong>${s.throughputBondsPerSec} /sec</strong></div>
+            <div class="kpi"><small>p99 Latency</small><strong>${s.p99Micros} µs</strong></div>
+        </div>`;
+    }
+
+    async function loadAudit() {
+        const res = await fetch('/api/v1/audit');
+        const rows = await res.json();
+        document.getElementById('a-result').innerHTML = `<table>
+            <thead><tr><th>ID</th><th>Instrument</th><th>Settle</th><th>Dirty</th><th>Clean</th><th>YTM (%)</th><th>DV01</th></tr></thead>
+            <tbody>${rows.slice(0, 15).map(r => `
+                <tr>
+                    <td>${r.id}</td>
+                    <td>${r.instrumentId}</td>
+                    <td>${r.settlementDate}</td>
+                    <td>${r.dirtyPrice}</td>
+                    <td>${r.cleanPrice}</td>
+                    <td>${(r.yieldToMaturity * 100).toFixed(4)}%</td>
+                    <td>${r.dv01}</td>
+                </tr>`).join('')}
+            </tbody>
+        </table>`;
+    }
+
+    fetch('/actuator/health').then(r => r.json()).then(d => {
+        document.getElementById('health-badge').textContent = `Engine ${d.status || 'UP'}`;
+    }).catch(() => {
+        document.getElementById('health-badge').textContent = 'Offline';
+    });
+</script>
+</body>
+</html>
