@@ -2,7 +2,7 @@
 **Candidate Name:** Vashika Gupta  
 **Institution & Roll Identifier:** Vellore Institute of Technology | 23BAI10822  
 **GitHub Repository Link:** https://github.com/vashika2/yubi-challenge-bond-pricing  
-**Target Commit Hash:** 3c3543891fdb3ede9eaed9be96a963be41e96101  
+**Target Commit Hash:** f737e1a8a56faaa3028497843c75ce3b242a19d9  
 
 ## 1. Problem Definition
 Institutional debt platforms require deterministic, low-latency bond valuation across heterogeneous term sheets (fixed, zero-coupon, step-up, floating, amortizing, stub periods), yield curves, and primary-issuance demand dynamics. Binary `double` arithmetic introduces cross-CPU rounding drift and breaks clean/dirty/accrued parity under multi-decade compounding. This system solves deterministic pricing, risk Greeks (DV01, Modified Duration, Convexity), yield/Z-spread inversion, and demand-elasticity clearing at high concurrent throughput.
@@ -15,7 +15,7 @@ Institutional debt platforms require deterministic, low-latency bond valuation a
 4. **Trade-off:** Dual-mode Spring Boot (`WebApplicationType.NONE` for `--eval` CLI mode) avoids duplicating domain code across CLI benchmarks and REST microservices.
 
 ## 3. User Interface Design wherever applicable
-Provides a versioned JSON REST API (`/api/v1/bonds/price`, `/ytm`, `/batch-price`, `/elasticity/analyze`, `/market-data/snapshot`, `/audit`) with Jakarta validation and structured HTTP 400 domain errors, plus a formatted CLI summary via `make run`.
+Provides a self-contained interactive web dashboard served at `/` (Bond Pricer & Cash-Flow Schedule, YTM Solver, Price Elasticity Clearing, and Batch/SQL Audit console), a versioned JSON REST API (`/api/v1/...`) with Jakarta validation and structured HTTP 400 errors, plus a formatted CLI summary via `make run`.
 
 ## 4. System Architecture & Technical Approach
 - **Deterministic Math (`FinancialMath`):** All calculations use 34-digit IEEE-754 `DECIMAL128` (`HALF_EVEN` rounding). `ln`, `exp`, and `pow` use Java 21 `BigDecimal.sqrt` range reduction with `artanh`/Taylor series for bit-identical cross-JVM results.
@@ -33,7 +33,7 @@ Verified via `jqwik` property-based tests and runtime assertions:
 
 ## 6. Empirical Benchmarks & Performance Metrics
 **Environment:** macOS arm64, OpenJDK `21.0.13.1`, 10 worker threads, Maven `3.10.2`, Spring Boot `3.4.3`, H2 (PostgreSQL mode).
-- **Automated Suite (`make test`):** 15/15 JUnit 5, Spring Boot integration, and `jqwik` property tests (327 checks) passed in **4.00 s**.
+- **Automated Suite (`make test`):** 16/16 JUnit 5, Spring Boot integration, and `jqwik` property tests (327 checks) passed.
 - **2,000-Bond Benchmark (`make run`, post-JIT warmup):**
   - Sequential (1 thread): **1,639.96 ms** | **1,219.54 bonds/sec** | `p50=653.29 us`, `p95=2,170.21 us`, `p99=2,627.38 us`.
   - Parallel (10 threads): **332.81 ms** | **6,009.40 bonds/sec** (**4.93× speedup**) | `p50=1,044.00 us`, `p95=4,425.04 us`, `p99=7,327.13 us`.
