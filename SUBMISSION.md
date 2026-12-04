@@ -2,7 +2,7 @@
 **Candidate Name:** Vashika Gupta  
 **Institution & Roll Identifier:** Vellore Institute of Technology | 23BAI10822  
 **GitHub Repository Link:** https://github.com/vashika2/yubi-challenge-bond-pricing  
-**Target Commit Hash:** [pending code-freeze SHA]  
+**Target Commit Hash:** 3c3543891fdb3ede9eaed9be96a963be41e96101  
 
 ## 1. Problem Definition
 Institutional debt platforms require deterministic, low-latency bond valuation across heterogeneous term sheets (fixed, zero-coupon, step-up, floating, amortizing, stub periods), yield curves, and primary-issuance demand dynamics. Binary `double` arithmetic introduces cross-CPU rounding drift and breaks clean/dirty/accrued parity under multi-decade compounding. This system solves deterministic pricing, risk Greeks (DV01, Modified Duration, Convexity), yield/Z-spread inversion, and demand-elasticity clearing at high concurrent throughput.
