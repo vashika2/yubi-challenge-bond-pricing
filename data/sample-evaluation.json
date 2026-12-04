@@ -1,0 +1,156 @@
+{
+  "valuationDate": "2026-12-01",
+  "curveId": "INR-AAA-CORP-20261201",
+  "yieldCurveKnots": [
+    { "tenorYears": 0.25, "zeroRate": 0.0680 },
+    { "tenorYears": 0.50, "zeroRate": 0.0695 },
+    { "tenorYears": 1.00, "zeroRate": 0.0715 },
+    { "tenorYears": 2.00, "zeroRate": 0.0735 },
+    { "tenorYears": 5.00, "zeroRate": 0.0760 },
+    { "tenorYears": 10.00, "zeroRate": 0.0785 }
+  ],
+  "sampleBonds": [
+    {
+      "bond": {
+        "instrumentId": "YUBI-FIX-2031",
+        "isin": "INE001A07011",
+        "issuer": "Yubi Infra FinCorp",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0825,
+        "couponType": "FIXED",
+        "frequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_365F",
+        "businessDayConvention": "MODIFIED_FOLLOWING",
+        "issueDate": "2025-06-15",
+        "maturityDate": "2031-06-15"
+      },
+      "settlementDate": "2026-12-01",
+      "yield": 0.0785
+    },
+    {
+      "bond": {
+        "instrumentId": "YUBI-ZCB-2029",
+        "isin": "INE002B07029",
+        "issuer": "Apex NBFC Trust",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0,
+        "couponType": "ZERO_COUPON",
+        "frequency": "ZERO",
+        "dayCountConvention": "ACT_ACT_ISDA",
+        "businessDayConvention": "FOLLOWING",
+        "issueDate": "2024-12-01",
+        "maturityDate": "2029-12-01"
+      },
+      "settlementDate": "2026-12-01",
+      "zSpreadBps": 85.0
+    },
+    {
+      "bond": {
+        "instrumentId": "YUBI-STEP-2030",
+        "isin": "INE003C07037",
+        "issuer": "Metro Mobility Bonds",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0750,
+        "couponType": "STEP_UP",
+        "frequency": "ANNUAL",
+        "dayCountConvention": "THIRTY_360_US",
+        "businessDayConvention": "MODIFIED_FOLLOWING",
+        "issueDate": "2025-01-15",
+        "maturityDate": "2030-01-15",
+        "stepUpSchedule": {
+          "2025-01-15": 0.0750,
+          "2027-01-15": 0.0825,
+          "2029-01-15": 0.0900
+        }
+      },
+      "settlementDate": "2026-12-01",
+      "yield": 0.0810
+    },
+    {
+      "bond": {
+        "instrumentId": "YUBI-FLT-2029",
+        "isin": "INE004D07045",
+        "issuer": "GreenGrid Finance",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0675,
+        "couponType": "FLOATING",
+        "frequency": "QUARTERLY",
+        "dayCountConvention": "ACT_360",
+        "businessDayConvention": "MODIFIED_FOLLOWING",
+        "issueDate": "2026-03-01",
+        "maturityDate": "2029-03-01",
+        "floatingBenchmarkRate": 0.0675,
+        "floatingSpreadBps": 145.0
+      },
+      "settlementDate": "2026-12-01",
+      "zSpreadBps": 120.0
+    },
+    {
+      "bond": {
+        "instrumentId": "YUBI-AMORT-2030",
+        "isin": "INE005E07053",
+        "issuer": "SolarCore SPV",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0875,
+        "couponType": "AMORTIZING",
+        "frequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_ACT_ICMA",
+        "businessDayConvention": "MODIFIED_FOLLOWING",
+        "issueDate": "2026-06-01",
+        "maturityDate": "2030-06-01"
+      },
+      "settlementDate": "2026-12-01",
+      "yield": 0.0840
+    },
+    {
+      "bond": {
+        "instrumentId": "YUBI-STUB-2032",
+        "isin": "INE006F07061",
+        "issuer": "Urban Housing Finance",
+        "currency": "INR",
+        "faceValue": 100000.00,
+        "couponRate": 0.0795,
+        "couponType": "FIXED",
+        "frequency": "SEMI_ANNUAL",
+        "dayCountConvention": "THIRTY_E_360",
+        "businessDayConvention": "PRECEDING",
+        "issueDate": "2026-09-10",
+        "maturityDate": "2032-06-15",
+        "firstCouponDate": "2026-12-15"
+      },
+      "settlementDate": "2026-12-01",
+      "yield": 0.0805
+    }
+  ],
+  "elasticityCase": {
+    "bond": {
+      "instrumentId": "YUBI-ISSUE-2031",
+      "isin": "INE999Z07999",
+      "issuer": "Yubi Primary Issuance",
+      "currency": "INR",
+      "faceValue": 100000.00,
+      "couponRate": 0.0825,
+      "couponType": "FIXED",
+      "frequency": "SEMI_ANNUAL",
+      "dayCountConvention": "ACT_365F",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "issueDate": "2026-12-01",
+      "maturityDate": "2031-12-01"
+    },
+    "settlementDate": "2026-12-01",
+    "demandQuotes": [
+      { "cleanPricePer100": 98.50, "demandNotional": 1450000000 },
+      { "cleanPricePer100": 99.25, "demandNotional": 1220000000 },
+      { "cleanPricePer100": 100.00, "demandNotional": 1020000000 },
+      { "cleanPricePer100": 100.75, "demandNotional": 855000000 },
+      { "cleanPricePer100": 101.50, "demandNotional": 720000000 }
+    ],
+    "targetIssuanceNotional": 1000000000
+  },
+  "benchmarkPortfolioSize": 2000
+}

@@ -1,0 +1,9 @@
+target/
+.mvn/
+.jqwik-database
+*.class
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/
